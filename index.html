@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sum Calculator Client</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 620px;
+      margin: 40px auto;
+      padding: 28px;
+      text-align: center;
+      color: #20212a;
+      background: #f5f5f8;
+    }
+    main {
+      padding: 28px;
+      background: #fff;
+      border: 1px solid #e5e5ec;
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(30, 30, 50, .08);
+    }
+    h1 { margin-top: 0; }
+    .field { margin: 16px 0; text-align: left; }
+    label { display: block; margin-bottom: 7px; font-weight: 700; }
+    input, button {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d7d7e0;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+    button {
+      margin-top: 10px;
+      color: white;
+      background: #272735;
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #625d91; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #result {
+      min-height: 28px;
+      margin-top: 20px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .error { color: #c62828; }
+    .success { color: #237a43; }
+    .hint { color: #6c6c7b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sum Calculator Service</h1>
+    <p>Enter two numbers. The client sends them to the web service and displays the response.</p>
+
+    <div class="field">
+      <label for="numberA">Enter first number (a):</label>
+      <input type="number" id="numberA" placeholder="e.g., 10" step="any">
+    </div>
+
+    <div class="field">
+      <label for="numberB">Enter second number (b):</label>
+      <input type="number" id="numberB" placeholder="e.g., 20" step="any">
+    </div>
+
+    <button id="calculateButton" type="button">Calculate Sum</button>
+    <div id="result" aria-live="polite"></div>
+    <p class="hint">The calculation is performed by the remote server.</p>
+  </main>
+
+  <script>
+    // IMPORTANT: after deploying the backend, replace this value
+    // with the actual Web Service URL from your Render dashboard.
+    const API_BASE_URL = "https://YOUR-SERVICE-NAME.onrender.com";
+
+    async function calculateSum() {
+      const a = document.getElementById("numberA").value.trim();
+      const b = document.getElementById("numberB").value.trim();
+      const resultDiv = document.getElementById("result");
+      const button = document.getElementById("calculateButton");
+
+      if (a === "" || b === "") {
+        resultDiv.className = "error";
+        resultDiv.textContent = "Please enter both numbers.";
+        return;
+      }
+
+      if (!Number.isFinite(Number(a)) || !Number.isFinite(Number(b))) {
+        resultDiv.className = "error";
+        resultDiv.textContent = "Please enter valid numbers.";
+        return;
+      }
+
+      if (API_BASE_URL.includes("YOUR-SERVICE-NAME")) {
+        resultDiv.className = "error";
+        resultDiv.textContent = "Set API_BASE_URL to your deployed Render Web Service URL first.";
+        return;
+      }
+
+      button.disabled = true;
+      resultDiv.className = "";
+      resultDiv.textContent = "Calculating...";
+
+      try {
+        const url = `${API_BASE_URL}/sum?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "The server returned an error.");
+        }
+
+        resultDiv.className = "success";
+        resultDiv.textContent = `Sum of ${data.a} and ${data.b} is ${data.sum}`;
+      } catch (error) {
+        resultDiv.className = "error";
+        resultDiv.textContent = error.message || "Failed to connect to the server.";
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.getElementById("calculateButton")
+      .addEventListener("click", calculateSum);
+  </script>
+</body>
+</html>
