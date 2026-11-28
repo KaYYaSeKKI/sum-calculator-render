@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор суммы</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f3f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .calculator {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 350px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator">
+        <h1>Калькулятор суммы</h1>
+
+        <input type="number" id="numberA" placeholder="Введите первое число">
+
+        <input type="number" id="numberB" placeholder="Введите второе число">
+
+        <button onclick="calculateSum()">Вычислить сумму</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // После размещения сервера на Render
+        // замени адрес ниже на адрес своего сервиса
+        const API_BASE_URL = "https://YOUR-SERVICE-NAME.onrender.com";
+
+        async function calculateSum() {
+            const a = document.getElementById("numberA").value;
+            const b = document.getElementById("numberB").value;
+            const result = document.getElementById("result");
+
+            if (a === "" || b === "") {
+                result.textContent = "Введите оба числа!";
+                return;
+            }
+
+            result.textContent = "Вычисление...";
+
+            try {
+                const response = await fetch(
+                    `${API_BASE_URL}/sum?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Ошибка сервера");
+                }
+
+                const data = await response.json();
+
+                result.textContent = "Результат: " + data.sum;
+
+            } catch (error) {
+                result.textContent =
+                    "Не удалось подключиться к серверу. Проверьте его работу.";
+                console.error(error);
+            }
+        }
+    </script>
+
+</body>
+</html>
