@@ -12,46 +12,61 @@
         }
 
         body {
-            font-family: Arial, sans-serif;
-            background: #f1f3f6;
+            margin: 0;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
-            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            color: #fff;
         }
 
         .calculator {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            width: 350px;
+            width: 90%;
+            max-width: 400px;
+            padding: 35px;
+            background: #ffffff;
+            color: #222;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
             text-align: center;
         }
 
         h1 {
-            font-size: 24px;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #777;
             margin-bottom: 25px;
         }
 
         input {
             width: 100%;
-            padding: 12px;
-            margin-bottom: 15px;
+            padding: 14px;
+            margin: 8px 0;
             border: 1px solid #ccc;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
         }
 
         button {
             width: 100%;
-            padding: 12px;
+            padding: 14px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 8px;
             background: #2563eb;
             color: white;
-            border: none;
-            border-radius: 6px;
             font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
         }
 
@@ -59,10 +74,24 @@
             background: #1d4ed8;
         }
 
+        button:disabled {
+            background: #999;
+            cursor: wait;
+        }
+
         #result {
-            margin-top: 20px;
-            font-size: 18px;
+            margin-top: 22px;
+            font-size: 20px;
             font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+
+        .success {
+            color: #16a34a;
         }
     </style>
 </head>
@@ -72,52 +101,92 @@
     <div class="calculator">
         <h1>Калькулятор суммы</h1>
 
-        <input type="number" id="numberA" placeholder="Введите первое число">
+        <p class="description">
+            Введите два числа, чтобы вычислить их сумму
+        </p>
 
-        <input type="number" id="numberB" placeholder="Введите второе число">
+        <input
+            type="number"
+            id="numberA"
+            placeholder="Первое число"
+            step="any"
+        >
 
-        <button onclick="calculateSum()">Вычислить сумму</button>
+        <input
+            type="number"
+            id="numberB"
+            placeholder="Второе число"
+            step="any"
+        >
+
+        <button id="calculateButton" onclick="calculateSum()">
+            Вычислить сумму
+        </button>
 
         <div id="result"></div>
     </div>
 
     <script>
-        // После размещения сервера на Render
-        // замени адрес ниже на адрес своего сервиса
-        const API_BASE_URL = "https://YOUR-SERVICE-NAME.onrender.com";
+        const API_BASE_URL = "https://sum-calculator-render-2-rul1.onrender.com";
 
         async function calculateSum() {
             const a = document.getElementById("numberA").value;
             const b = document.getElementById("numberB").value;
-            const result = document.getElementById("result");
 
-            if (a === "" || b === "") {
+            const result = document.getElementById("result");
+            const button = document.getElementById("calculateButton");
+
+            result.className = "";
+
+            if (a.trim() === "" || b.trim() === "") {
                 result.textContent = "Введите оба числа!";
+                result.className = "error";
                 return;
             }
 
+            if (!Number.isFinite(Number(a)) || !Number.isFinite(Number(b))) {
+                result.textContent = "Введите корректные числа!";
+                result.className = "error";
+                return;
+            }
+
+            button.disabled = true;
             result.textContent = "Вычисление...";
 
             try {
-                const response = await fetch(
-                    `${API_BASE_URL}/sum?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`
-                );
+                const url = new URL(API_BASE_URL + "/sum");
+                url.searchParams.set("a", a);
+                url.searchParams.set("b", b);
+
+                const response = await fetch(url);
 
                 if (!response.ok) {
-                    throw new Error("Ошибка сервера");
+                    throw new Error("Ошибка сервера: " + response.status);
                 }
 
                 const data = await response.json();
 
+                if (typeof data.sum !== "number") {
+                    throw new Error("Некорректный ответ сервера");
+                }
+
                 result.textContent = "Результат: " + data.sum;
+                result.className = "success";
 
             } catch (error) {
+                console.error("Ошибка:", error);
+
                 result.textContent =
                     "Не удалось подключиться к серверу. Проверьте его работу.";
-                console.error(error);
+
+                result.className = "error";
+
+            } finally {
+                button.disabled = false;
             }
         }
     </script>
 
 </body>
 </html>
+
